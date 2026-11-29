@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>NotenPilot – Notenübersicht</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#1a2540;--line:#293653;--text:#edf2ff;--muted:#9aa8c4;--accent:#8b9cff;--good:#4adea5;--warn:#f6c66b;--bad:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172443 0,#0b1020 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:var(--panel2);color:var(--text)}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10162b;border-color:transparent;font-weight:750}button.ghost{background:transparent}button.danger{color:#ffaaaa}
+.wrap{max-width:1180px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#91a1ff,#7ce3c0);display:grid;place-items:center;color:#10162b;font-size:22px;font-weight:900}.brand h1{font-size:22px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:18px}.card{background:linear-gradient(145deg,rgba(26,37,64,.96),rgba(19,27,46,.96));border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.09em;font-weight:700}.big{font-size:38px;font-weight:800;letter-spacing:-.04em;margin:4px 0}.sub{color:var(--muted);font-size:13px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{padding:12px;background:rgba(9,15,29,.42);border:1px solid var(--line);border-radius:13px}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
+.nav{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;margin-bottom:10px}.nav button{white-space:nowrap}.nav button.active{background:var(--accent);color:#10162b;border-color:transparent;font-weight:750}
+.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 14px}.toolbar h2{margin:0;font-size:20px}.muted{color:var(--muted)}.subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.subject-card{padding:16px}.subject-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.subject-head h3{margin:0 0 3px;font-size:17px}.score{font-size:27px;font-weight:800}.score small{font-size:12px;color:var(--muted);font-weight:500}.minirow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mini{background:rgba(9,15,29,.4);border-radius:10px;padding:9px}.mini b{display:block;font-size:17px}.mini span{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:#293653;border-radius:99px;overflow:hidden;margin-top:12px}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8b9cff,#4adea5);border-radius:99px}
+.panel{margin-top:14px}.panel h3{margin:0 0 4px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.category-list{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.category-list button{font-size:13px;padding:8px 11px}.category-list button.active{border-color:var(--accent);background:#29365b}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:690px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650;background:rgba(8,14,27,.35)}tr:last-child td{border-bottom:0}td input[type=number],td input[type=date],td input[type=text]{width:100%;min-width:65px;background:#0d1528;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}td input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.badge{display:inline-block;padding:4px 8px;border-radius:8px;background:#253252;color:#cbd5ff;font-size:11px}.empty{padding:22px;text-align:center;color:var(--muted)}
+.footer-note{margin-top:16px;color:var(--muted);font-size:12px}.hidden{display:none!important}
+.dialog-back{position:fixed;inset:0;background:#050914c9;display:grid;place-items:center;padding:18px;z-index:10}.dialog{max-width:440px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.dialog h3{margin-top:0}.dialog input{width:100%;margin:7px 0 12px;padding:10px;background:#0d1528;border:1px solid var(--line);border-radius:9px;color:var(--text)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.subject-grid{grid-template-columns:1fr}.wrap{padding:17px 12px 42px}.big{font-size:34px}.top{align-items:flex-start}.actions button{padding:9px 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">N</div><div><h1>NotenPilot</h1><p>Deine Noten. Alle Fächer. Ein Überblick.</p></div></div>
+ <div class="actions">
+  <button id="exportBtn">↓ Backup</button><button id="importBtn">↑ Import</button><button class="primary" id="addBtn">＋ Note eintragen</button>
+  <input id="fileInput" type="file" accept="application/json,.json" class="hidden">
+ </div>
+</header>
+<section class="hero">
+ <div class="card"><div class="eyebrow">Dein aktueller Schnitt</div><div class="big" id="overall">–</div><div class="sub" id="overallText">Noch keine Noten eingetragen</div></div>
+ <div class="card"><div class="eyebrow">Dein Überblick</div><div class="statgrid">
+  <div class="stat"><strong id="subjectCount">8</strong><span>Fächer</span></div>
+  <div class="stat"><strong id="entryCount">0</strong><span>Einträge</span></div>
+  <div class="stat"><strong id="activeCount">0</strong><span>Fächer mit Noten</span></div>
+ </div></div>
+</section>
+<div class="nav" id="mainNav"><button class="active" data-view="overview">Gesamtübersicht</button><button data-view="details">Noten verwalten</button></div>
+<main id="overviewView">
+ <div class="toolbar"><h2>Alle Fächer</h2><span class="muted">Notenpunkte · gerundet</span></div>
+ <div class="subject-grid" id="subjectGrid"></div>
+</main>
+<main id="detailsView" class="hidden">
+ <div class="toolbar"><div><h2 id="detailTitle">Noten verwalten</h2><div class="sub">Noten eintragen und festlegen, welche Leistungen berücksichtigt werden.</div></div>
+ <select id="subjectSelect" aria-label="Fach auswählen"></select></div>
+ <div class="category-list" id="categoryNav"></div>
+ <section class="card panel">
+  <div class="section-head"><div><h3 id="categoryTitle">Schulaufgaben</h3><div class="sub" id="categoryWeight">Gewichtung: 2×</div></div><button class="primary" id="newRowBtn">＋ Eintrag hinzufügen</button></div>
+  <div class="tablewrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
+  <div class="footer-note" id="categoryHint"></div>
+ </section>
+ <section class="card panel">
+  <div class="section-head"><div><h3>Berechnung für dieses Fach</h3><div class="sub">Nur aktivierte und ausgefüllte Leistungen werden berücksichtigt.</div></div><div class="score" id="subjectScore">– <small>NP</small></div></div>
+  <div class="statgrid" id="breakdown"></div>
+ </section>
+</main>
+<div class="footer-note">FpA ist ein eigenes Fach mit genau einer Note (1-fach). Deine Daten werden lokal in diesem Browser gespeichert. Nutze regelmäßig „Backup“, um eine Sicherung als JSON-Datei herunterzuladen.</div>
+</div>
+<div id="dialogRoot"></div>
+<script>
+(() => {
+const subjects=["Geschichte","Pädagogik","Deutsch","SwR","Mathematik","Englisch","Chemie","FpA"];
+const cats=[
+ {id:"schul",name:"Schulaufgaben",weight:2,hint:"Schulaufgaben zählen 2-fach."},
+ {id:"kurz",name:"Kurzarbeiten",weight:1.5,hint:"Kurzarbeiten zählen 1,5-fach."},
+ {id:"abfrage",name:"Abfragen",weight:1,hint:"Abfragen zählen 1-fach."},
+ {id:"muendlich",name:"Mündliche Noten",weight:1,hint:"Mündliche Noten zählen 1-fach."}
+];
+const fpaCat={id:"fpa",name:"FpA-Note",weight:1,hint:"Für FpA gibt es genau eine Note. Sie wird einmalig eingetragen und zählt 1-fach."};
+const catsFor=s=>s==="FpA"?[fpaCat]:cats;
+const thresholds=[[.95,15],[.90,14],[.85,13],[.80,12],[.75,11],[.70,10],[.65,9],[.60,8],[.55,7],[.50,6],[.45,5],[.40,4],[.33,3],[.27,2],[.20,1],[0,0]];
+const blank=()=>Object.fromEntries(subjects.map(s=>[s,s==="FpA"?{fpa:[{include:true,points:"",date:"",topic:""}]}:Object.fromEntries(cats.map(c=>[c.id,[]]))]));
+function normalize(d){
+ const out=blank();
+ for(const s of subjects){
+  if(s==="FpA"){
+   const old=d?.FpA?.fpa;
+   const legacy=Array.isArray(old)?old[0]:null;
+   if(legacy) out.FpA.fpa[0]={include:true,points:legacy.points??"",date:legacy.date??"",topic:legacy.topic??""};
+  } else {
+   for(const c of cats) if(Array.isArray(d?.[s]?.[c.id])) out[s][c.id]=d[s][c.id];
+  }
+ }
+ return out;
+}
+function load(){try{const v=JSON.parse(localStorage.getItem("notenpilot_v1"));return normalize(v&&v.data?v.data:null)}catch(e){return blank()}}
+let data=load(),currentSubject=subjects[0],currentCat="schul",view="overview";
+function persist(){localStorage.setItem("notenpilot_v1",JSON.stringify({data,updated:new Date().toISOString()}));renderAll()}
+function avg(arr){const v=arr.filter(x=>Number.isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function catValue(subject,cat){const rows=data[subject]?.[cat.id]||[];const active=rows.filter(r=>r.include!==false&&r.points!=="");return avg(active.map(r=>Number(r.points)).filter(Number.isFinite))}
+function calc(subject){let numerator=0,denominator=0,parts=[];for(const c of catsFor(subject)){const v=catValue(subject,c);parts.push({cat:c,value:v});if(v!==null){numerator+=v*c.weight;denominator+=c.weight}}return {value:denominator?numerator/denominator:null,parts}}
+function fmt(v){return v===null?"–":v.toFixed(2).replace(".",",")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function countEntries(s){return catsFor(s).reduce((n,c)=>n+(data[s][c.id]||[]).filter(r=>r.include!==false&&r.points!=="").length,0)}
+function renderAll(){
+ renderOverview();renderDetails();
+ document.getElementById("subjectCount").textContent=subjects.length;
+ let total=0,active=0;subjects.forEach(s=>{total+=countEntries(s);if(calc(s).value!==null)active++});
+ document.getElementById("entryCount").textContent=total;
+ document.getElementById("activeCount").textContent=active;
+ let all=avg(subjects.map(s=>calc(s).value).filter(v=>v!==null));
+ document.getElementById("overall").textContent=all===null?"–":fmt(all)+" NP";
+ document.getElementById("overallText").textContent=all===null?"Trage die ersten Noten ein.":"Gerundet: "+Math.round(all)+" Notenpunkte · Durchschnitt der Fächer";
+}
+function renderOverview(){
+ let el=document.getElementById("subjectGrid");
+ el.innerHTML=subjects.map(s=>{
+  let r=calc(s),rounded=r.value===null?"–":Math.round(r.value),count=countEntries(s);
+  return `<article class="card subject-card"><div class="subject-head"><div><h3>${esc(s)}</h3><div class="sub">${s==="FpA"?"Einzelfach · eine Note":count+" berücksichtigte "+(count===1?"Leistung":"Leistungen")}</div></div><div class="score">${rounded}<small> NP</small></div></div><div class="minirow">${r.parts.map(p=>`<div class="mini"><b>${fmt(p.value)}</b><span>${esc(p.cat.name)}</span></div>`).join("")}</div><div class="progress"><i style="width:${r.value===null?0:Math.max(0,Math.min(100,r.value/15*100))}%"></i></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button data-open="${esc(s)}">Noten ansehen →</button></div></article>`;
+ }).join("");
+ el.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{currentSubject=b.dataset.open;currentCat=catsFor(currentSubject)[0].id;setView("details");renderDetails()}));
+}
+function setView(v){view=v;document.getElementById("overviewView").classList.toggle("hidden",v!=="overview");document.getElementById("detailsView").classList.toggle("hidden",v!=="details");document.querySelectorAll("#mainNav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v))}
+function renderDetails(){
+ const availableCats=catsFor(currentSubject);
+ if(!availableCats.some(c=>c.id===currentCat)) currentCat=availableCats[0].id;
+ document.getElementById("subjectSelect").innerHTML=subjects.map(s=>`<option ${s===currentSubject?"selected":""}>${esc(s)}</option>`).join("");
+ document.getElementById("categoryNav").innerHTML=availableCats.map(c=>`<button data-cat="${c.id}" class="${c.id===currentCat?"active":""}">${esc(c.name)} · ${c.weight}×</button>`).join("");
+ document.querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>{currentCat=b.dataset.cat;renderDetails()}));
+ let c=availableCats.find(x=>x.id===currentCat),rows=data[currentSubject][c.id];
+ document.getElementById("detailTitle").textContent=currentSubject;
+ document.getElementById("categoryTitle").textContent=c.name;
+ document.getElementById("categoryWeight").textContent="Gewichtung: "+c.weight+"×";
+ document.getElementById("categoryHint").textContent=c.hint;
+ const isFpa=currentSubject==="FpA";
+ document.getElementById("newRowBtn").classList.toggle("hidden",isFpa);
+ document.getElementById("newRowBtn").textContent="＋ Eintrag hinzufügen";
+ let head=document.getElementById("tableHead"),body=document.getElementById("tableBody");
+ if(isFpa){
+  const r=rows[0];
+  head.innerHTML="<tr><th>FpA-Note (0–15 Notenpunkte)</th></tr>";
+  body.innerHTML=`<tr><td><input aria-label="Einzige FpA-Note" type="number" min="0" max="15" step="0.5" data-field="points" value="${esc(r.points)}" placeholder="Notenpunkte eintragen"></td></tr>`;
+ } else {
+  head.innerHTML="<tr><th>Zählt?</th><th>Nr.</th><th>Notenpunkte</th><th>Datum</th><th>Thema</th><th></th></tr>";
+  body.innerHTML=rows.map((r,i)=>`<tr><td><input type="checkbox" data-field="include" data-i="${i}" ${r.include!==false?"checked":""}></td><td>${i+1}</td><td><input type="number" min="0" max="15" step="0.5" data-field="points" data-i="${i}" value="${esc(r.points)}" placeholder="0–15"></td><td><input type="date" data-field="date" data-i="${i}" value="${esc(r.date)}"></td><td><input type="text" data-field="topic" data-i="${i}" value="${esc(r.topic)}" placeholder="Thema"></td><td><button class="ghost danger" data-delete="${i}" title="Löschen">×</button></td></tr>`).join("");
+ }
+ body.querySelectorAll("[data-field]").forEach(inp=>inp.addEventListener("change",()=>{
+  let row=isFpa?rows[0]:rows[Number(inp.dataset.i)],f=inp.dataset.field;
+  row[f]=f==="include"?inp.checked:inp.value;
+  if(f==="points"&&row.points!==""&&(Number(row.points)<0||Number(row.points)>15)){alert("Bitte 0 bis 15 Notenpunkte eingeben.");row.points="";}
+  persist();
+ }));
+ body.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{if(confirm("Diesen Eintrag wirklich löschen?")){rows.splice(Number(b.dataset.delete),1);persist()}}));
+ let result=calc(currentSubject);
+ document.getElementById("subjectScore").innerHTML=(result.value===null?"–":fmt(result.value))+' <small>NP</small>';
+ document.getElementById("breakdown").innerHTML=result.parts.map(p=>`<div class="stat"><strong>${fmt(p.value)}</strong><span>${esc(p.cat.name)} · ${p.cat.weight}×</span></div>`).join("");
+}
+function addRow(){
+ if(currentSubject==="FpA") return;
+ let r={include:true,points:"",date:"",topic:""};
+ data[currentSubject][currentCat].push(r);persist();setView("details");
+}
+document.getElementById("subjectSelect").addEventListener("change",e=>{currentSubject=e.target.value;currentCat=catsFor(currentSubject)[0].id;renderDetails()});
+document.getElementById("newRowBtn").addEventListener("click",addRow);
+document.getElementById("addBtn").addEventListener("click",()=>{setView("details");if(currentSubject==="FpA"){alert("Für FpA ist nur eine einzige Note vorgesehen. Bitte trage sie direkt im Feld ein.");renderDetails()}else addRow()});
+document.querySelectorAll("#mainNav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+document.getElementById("exportBtn").addEventListener("click",()=>{let blob=new Blob([JSON.stringify({app:"NotenPilot",version:2,data},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="NotenPilot-Backup.json";a.click();URL.revokeObjectURL(a.href)});
+document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.data)throw Error();data=normalize(obj.data);persist();alert("Backup erfolgreich importiert.")}catch(err){alert("Die Datei konnte nicht gelesen werden. Bitte ein NotenPilot-Backup auswählen.")}e.target.value=""});
+renderAll();
+})();
+</script>
+</body>
+</html>
