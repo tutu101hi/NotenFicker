@@ -34,7 +34,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
 <section class="hero">
  <div class="card"><div class="eyebrow">Dein aktueller Schnitt</div><div class="big" id="overall">–</div><div class="sub" id="overallText">Noch keine Noten eingetragen</div></div>
  <div class="card"><div class="eyebrow">Dein Überblick</div><div class="statgrid">
-  <div class="stat"><strong id="subjectCount">11</strong><span>Fächer</span></div>
+  <div class="stat"><strong id="subjectCount">10</strong><span>Fächer</span></div>
   <div class="stat"><strong id="entryCount">0</strong><span>Einträge</span></div>
   <div class="stat"><strong id="activeCount">0</strong><span>Fächer mit Noten</span></div>
  </div></div>
@@ -63,7 +63,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--li
   <div class="footer-note" id="categoryHint"></div>
  </section>
  <section class="card panel">
-  <div class="section-head"><div><h3>Berechnung für dieses Fach</h3><div class="sub">Nur aktivierte und ausgefüllte Leistungen werden berücksichtigt. In Deutsch, Englisch, Mathematik, Mathe Additum und Physik: Schulaufgaben-Durchschnitt : Durchschnitt der sonstigen Leistungen = 1 : 1.</div></div><div class="score" id="subjectScore">– <small>NP</small></div></div>
+  <div class="section-head"><div><h3>Berechnung für dieses Fach</h3><div class="sub">Nur aktivierte und ausgefüllte Leistungen werden berücksichtigt. Die BOS-Abiturfächer verwenden die angepasste Gewichtung.</div></div><div class="score" id="subjectScore">– <small>NP</small></div></div>
   <div class="statgrid" id="breakdown"></div>
  </section>
 </main>
@@ -82,9 +82,36 @@ const cats=[
 ];
 const thresholds=[[.95,15],[.90,14],[.85,13],[.80,12],[.75,11],[.70,10],[.65,9],[.60,8],[.55,7],[.50,6],[.45,5],[.40,4],[.33,3],[.27,2],[.20,1],[0,0]];
 const blank=()=>Object.fromEntries(subjects.map(s=>[s,Object.fromEntries(cats.map(c=>[c.id,[]]))]));
+function normalizeData(raw){
+  const clean=blank();
+  if(!raw || typeof raw!=="object") return clean;
+  for(const subject of subjects){
+    const source=raw[subject];
+    if(!source || typeof source!=="object") continue;
+    for(const cat of cats){
+      const rows=source[cat.id];
+      if(!Array.isArray(rows)) continue;
+      clean[subject][cat.id]=rows
+        .filter(r=>r && typeof r==="object")
+        .map(r=>({...r,include:r.include!==false,
+          ...(cat.kind==="be"?{got:r.got??"",max:r.max??""}:{points:r.points??""}),
+          date:r.date??"",topic:r.topic??""}));
+    }
+  }
+  return clean;
+}
 let data=load();let currentSubject=subjects[0],currentCat="schul",view="overview";
-function load(){try{const v=JSON.parse(localStorage.getItem("notenpilot_v1"));return v&&v.data?v.data:blank()}catch(e){return blank()}}
-function persist(){localStorage.setItem("notenpilot_v1",JSON.stringify({data,updated:new Date().toISOString()}));renderAll()}
+function load(){
+  try{
+    const v=JSON.parse(localStorage.getItem("notenpilot_v1"));
+    return normalizeData(v&&v.data?v.data:null);
+  }catch(e){return blank()}
+}
+function persist(){
+  try{localStorage.setItem("notenpilot_v1",JSON.stringify({data,updated:new Date().toISOString()}))}
+  catch(e){alert("Speichern im Browser ist gerade nicht möglich. Bitte prüfe die Browser-Einstellungen für lokale Website-Daten.");}
+  renderAll();
+}
 function pointsFromBE(got,max){if(!(max>0)||got===null||got==="")return null;let ratio=Number(got)/Number(max);for(const [min,p] of thresholds)if(ratio>=min)return p;return 0}
 function avg(arr){const v=arr.filter(x=>Number.isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 function catValue(subject,cat){const rows=data[subject]?.[cat.id]||[];const active=rows.filter(r=>r.include);
@@ -153,7 +180,7 @@ document.getElementById("addBtn").addEventListener("click",()=>{setView("details
 document.querySelectorAll("#mainNav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.getElementById("exportBtn").addEventListener("click",()=>{let blob=new Blob([JSON.stringify({app:"NotenPilot",version:1,data},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="NotenPilot-Backup.json";a.click();URL.revokeObjectURL(a.href)});
 document.getElementById("importBtn").addEventListener("click",()=>document.getElementById("fileInput").click());
-document.getElementById("fileInput").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.data)throw Error();for(let s of subjects)for(let c of cats)if(!Array.isArray(obj.data[s]?.[c.id]))obj.data[s][c.id]=[];data=obj.data;persist();alert("Backup erfolgreich importiert.")}catch(err){alert("Die Datei konnte nicht gelesen werden. Bitte ein NotenPilot-Backup auswählen.")}e.target.value=""});
+document.getElementById("fileInput").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.data)throw Error();data=normalizeData(obj.data);persist();alert("Backup erfolgreich importiert.")}catch(err){alert("Die Datei konnte nicht gelesen werden. Bitte ein NotenPilot-Backup auswählen.")}e.target.value=""});
 renderAll();
 })();
 </script>
